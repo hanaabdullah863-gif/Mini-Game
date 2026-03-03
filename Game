@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gemini Game Hub</title>
+    <style>
+        :root {
+            --primary: #6e45e2;
+            --secondary: #88d3ce;
+            --dark: #2d3436;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            color: white;
+        }
+
+        header {
+            margin: 20px 0;
+            text-align: center;
+        }
+
+        /* Menu Navigasi Game */
+        .game-nav {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .game-card {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 15px 25px;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: 0.3s;
+            backdrop-filter: blur(5px);
+            border: 1px solid rgba(255,255,255,0.3);
+            text-decoration: none;
+            color: white;
+            font-weight: bold;
+        }
+
+        .game-card:hover {
+            background: white;
+            color: var(--primary);
+            transform: translateY(-5px);
+        }
+
+        /* Area Game (XOX) */
+        .game-container {
+            background: white;
+            padding: 20px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            display: none; /* Sembunyi dulu */
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .active { display: flex; }
+
+        .board {
+            display: grid;
+            grid-template-columns: repeat(3, 100px);
+            grid-gap: 10px;
+            margin-top: 20px;
+        }
+
+        .cell {
+            width: 100px;
+            height: 100px;
+            background: #f0f0f0;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5em;
+            color: var(--dark);
+            cursor: pointer;
+        }
+
+        .cell:hover { background: #e0e0e0; }
+
+        #status {
+            margin-top: 15px;
+            color: var(--dark);
+            font-weight: bold;
+        }
+
+        button.reset {
+            margin-top: 15px;
+            padding: 10px 20px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>🎮 Multi-Game Hub</h1>
+        <p>Pilih game yang ingin kamu mainkan!</p>
+    </header>
+
+    <div class="game-nav">
+        <a href="#" class="game-card" onclick="showGame('xox')">XOX (Tic Tac Toe)</a>
+        <a href="#" class="game-card">Block Blast (Coming Soon)</a>
+        <a href="#" class="game-card">Candy Crush (Coming Soon)</a>
+    </div>
+
+    <div id="xox" class="game-container">
+        <h2 style="color: #2d3436;">Tic Tac Toe</h2>
+        <div class="board" id="board">
+            <div class="cell" onclick="makeMove(this, 0)"></div>
+            <div class="cell" onclick="makeMove(this, 1)"></div>
+            <div class="cell" onclick="makeMove(this, 2)"></div>
+            <div class="cell" onclick="makeMove(this, 3)"></div>
+            <div class="cell" onclick="makeMove(this, 4)"></div>
+            <div class="cell" onclick="makeMove(this, 5)"></div>
+            <div class="cell" onclick="makeMove(this, 6)"></div>
+            <div class="cell" onclick="makeMove(this, 7)"></div>
+            <div class="cell" onclick="makeMove(this, 8)"></div>
+        </div>
+        <div id="status">Giliran: X</div>
+        <button class="reset" onclick="resetGame()">Ulang Game</button>
+    </div>
+
+    <script>
+        // Logika Perpindahan Game
+        function showGame(gameId) {
+            document.querySelectorAll('.game-container').forEach(c => c.classList.remove('active'));
+            document.getElementById(gameId).classList.add('active');
+        }
+
+        // Logika Game XOX
+        let currentPlayer = 'X';
+        let gameState = ["", "", "", "", "", "", "", "", ""];
+        let gameActive = true;
+
+        const winningConditions = [
+            [0, 1, 2], [3, 4, 5], [6, 7, 8],
+            [0, 3, 6], [1, 4, 7], [2, 5, 8],
+            [0, 4, 8], [2, 4, 6]
+        ];
+
+        function makeMove(cell, index) {
+            if (gameState[index] !== "" || !gameActive) return;
+
+            gameState[index] = currentPlayer;
+            cell.innerText = currentPlayer;
+            
+            checkResult();
+        }
+
+        function checkResult() {
+            let roundWon = false;
+            for (let i = 0; i < winningConditions.length; i++) {
+                const [a, b, c] = winningConditions[i];
+                if (gameState[a] && gameState[a] === gameState[b] && gameState[a] === gameState[c]) {
+                    roundWon = true;
+                    break;
+                }
+            }
+
+            if (roundWon) {
+                document.getElementById('status').innerText = `Pemain ${currentPlayer} MENANG!`;
+                gameActive = false;
+                return;
+            }
+
+            if (!gameState.includes("")) {
+                document.getElementById('status').innerText = "Seri!";
+                return;
+            }
+
+            currentPlayer = currentPlayer === "X" ? "O" : "X";
+            document.getElementById('status').innerText = `Giliran: ${currentPlayer}`;
+        }
+
+        function resetGame() {
+            currentPlayer = 'X';
+            gameState = ["", "", "", "", "", "", "", "", ""];
+            gameActive = true;
+            document.getElementById('status').innerText = "Giliran: X";
+            document.querySelectorAll('.cell').forEach(cell => cell.innerText = "");
+        }
+    </script>
+</body>
+</html>
